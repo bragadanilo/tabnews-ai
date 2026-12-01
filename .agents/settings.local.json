@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Bash(npm view *)",
+      "Bash(mkdir -p app)",
+      "Bash(git rm *)",
+      "Bash(rm index.html)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(ps -p 7114,7563 -o pid,cmd --no-headers)",
+      "Bash(kill 7114)",
+      "Bash(git check-ignore *)",
+      "WebFetch(domain:www.tabnews.com.br)",
+      "Bash(curl -sS -m 20 \"https://www.tabnews.com.br/api/v1/contents\")",
+      "Bash(curl -sS -m 20 -D - -o /dev/null \"https://www.tabnews.com.br/api/v1/contents\")",
+      "Bash(curl *)",
+      "Read(//tmp/**)",
+      "Read(//home/codespace/.cache/**)",
+      "Bash(npx --no-install playwright --version)",
+      "Bash(mkdir -p /tmp/pwtest)",
+      "Bash(npm init *)",
+      "Bash(npx playwright *)",
+      "Bash(node check.js)",
+      "Bash(sudo -n true)",
+      "Bash(sudo -n npx playwright install-deps chromium)",
+      "Bash(node -e ' *)"
+    ]
+  }
+}
