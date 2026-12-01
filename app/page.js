@@ -1,66 +1,36 @@
-"use client";
+import dynamic from "next/dynamic";
 
-import { useEffect, useState } from "react";
-import Confetti from "react-confetti";
+const CelebrationConfetti = dynamic(() => import("./components/confetti"));
 
 const TABNEWS_URL = "https://www.tabnews.com.br";
 
-export default function Home() {
-  const [contentCount, setContentCount] = useState(null);
-  const [error, setError] = useState(false);
-  const [viewport, setViewport] = useState({ width: 0, height: 0 });
+async function getContentCount() {
+  try {
+    const response = await fetch(
+      "https://www.tabnews.com.br/api/v1/contents?strategy=new&page=1&per_page=10",
+      { next: { revalidate: 60 } },
+    );
+    const total = Number(response.headers.get("x-pagination-total-rows"));
+    return response.ok && Number.isFinite(total) ? total : null;
+  } catch {
+    return null;
+  }
+}
 
-  useEffect(() => {
-    const updateViewport = () =>
-      setViewport({ width: window.innerWidth, height: window.innerHeight });
-    updateViewport();
-    window.addEventListener("resize", updateViewport);
-    return () => window.removeEventListener("resize", updateViewport);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-
-    fetch("/api/tabnews-count", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const { count } = await response.json();
-        if (!Number.isFinite(count)) {
-          throw new Error("Total inválido");
-        }
-        if (active) setContentCount(count);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
+export default async function Home() {
+  const contentCount = await getContentCount();
 
   return (
     <main>
-      {viewport.width > 0 && (
-        <Confetti
-          width={viewport.width}
-          height={viewport.height}
-          numberOfPieces={400}
-          recycle={false}
-        />
-      )}
+      <CelebrationConfetti />
 
       <section>
         <h1>Em construção</h1>
         <p>Estamos construindo o TabNews com IA no curso.dev</p>
 
         <p className="counter">
-          {error ? (
+          {contentCount === null ? (
             "Não foi possível carregar o total de conteúdos agora."
-          ) : contentCount === null ? (
-            "Carregando o total de conteúdos..."
           ) : (
             <>
               Total de conteúdos publicados no TabNews:{" "}
